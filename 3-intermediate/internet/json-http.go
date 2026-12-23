@@ -38,7 +38,11 @@ func main(){
   }
 
   unitTypes := UnitType{}
-  json.Unmarshal( bodyBytes, &unitTypes)
+  err = json.Unmarshal( bodyBytes, &unitTypes)
+  if err != nil {
+    fmt.Println("fail to convert the json to struct:", err.Error())
+    return
+  }
   for _, unit := range(unitTypes.List) {
     fmt.Println("Code: ", unit.Code, "Description: ", unit.Desc)
   }

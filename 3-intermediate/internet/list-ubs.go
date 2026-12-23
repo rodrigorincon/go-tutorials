@@ -60,7 +60,8 @@ func readFromUrl()(ubs []Ubs, err error){
 
   // check if http code = 200
   if resp.StatusCode != http.StatusOK {
-    return []Ubs{}, err
+    // err is nil here, so we need to create a new error
+    return []Ubs{}, fmt.Errorf("fail in http call. Status: %d", resp.StatusCode)
   }
 
   var mySlice []byte
@@ -79,6 +80,7 @@ func main(){
   ubsList, err := readFromUrl()
   if err != nil {
     fmt.Println("Error trying to get the UBS: ", err.Error())
+    return
   }
 
   fmt.Println( ubsList[len(ubsList)-1] )
