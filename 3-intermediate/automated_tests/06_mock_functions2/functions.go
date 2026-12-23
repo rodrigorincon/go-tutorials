@@ -6,9 +6,13 @@ type Person struct{
 	Name string
 }
 
+// it's not possible mock an internal function. To mock it we need to wrap the function in a var and swap the var for the
+// mocked response
+var validateIdNumberVar = ApiValidateIdNumber
+
 // function that call other function
 func CreatePerson(identityNumber string, name string) *Person{
-	if( !ApiValidateIdNumber(identityNumber) ){ return nil }
+	if( !validateIdNumberVar(identityNumber) ){ return nil }
 
 	return &Person{
 		Id: 123,

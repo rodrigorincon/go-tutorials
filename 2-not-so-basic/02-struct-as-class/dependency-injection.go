@@ -11,6 +11,7 @@ type MarketplaceApi interface{ // publish a product in a marketplace, do all API
 
 type AmazonApi struct{}
 type EbayApi struct{}
+// as the header names the variables returned (ok and error), the return can be implicit. The return will return the vars with this names
 func (m AmazonApi) PublishProduct(product string)(ok bool, error string){
 	ok = true
 	error = ""

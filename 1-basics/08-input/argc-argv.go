@@ -6,7 +6,8 @@ import(
     "reflect"
     "strconv"
 )
- 
+
+// this code expects at least 1 params passed by terminal when runs the code.
 func main() {
     // The first argument is always program name (full path)
     myProgramName := os.Args[0]
@@ -14,7 +15,7 @@ func main() {
 
     numParams := len(os.Args) - 1
     allParams := os.Args[1:] // the args are separated by space
-    fmt.Println(numParams, allParams)
+    fmt.Println("Num params passed: ", numParams, ". All params:", allParams)
 
     fmt.Println("Args is type ", reflect.TypeOf(os.Args))
     fmt.Println("The argV is always type ", reflect.TypeOf(os.Args[1]))

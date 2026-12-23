@@ -15,7 +15,7 @@ const(
 )
 
 // create a function called automatically to convert the enum to string without we need to do anything.
-// The (s Status) before the name add the method inside the type so it can be called automatically when anything tries to convert
+// The (s Status) before the name means this functions is a inner method from the type specified (like in structs and classes)
 func (s Status) String()string{
 	switch s {
 	case OPEN:

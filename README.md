@@ -1,20 +1,31 @@
 # go-tutorials
+
 Some beggining codes in Go to learn the language. All codes here are the first contact with Go and testing possibilities with the language.
 
-The foldes are divides by basic concepts (print in the screen, how to define a var and which var type exists, casting, conditional, loop, functions...), not so basic concepts (structs, pointers, file handling and packages) and intermediate (internet communication, automated tests, closures, threads and specifity things of Go).
+The folders are divided by level of knowledge to guide by the examples:
+
+1. **basic concepts**: print and read from the keyboard, variables and their types, casting, conditional, loop, functions...
+
+2. **not so basic concepts**: structs, pointers, file handling, csv and json files and packages.
+
+3. **intermediate**: internet communication, automated tests, closures, threads and specifity things of Go.
 
 ### How to install
+
 On Ubuntu, go to the terminal and run `sudo apt-get install golang-go`
 
-To test is everything works, run the command `go version` and see if it returns the downloaded version.
+To test if it's everything works, run the command `go version` and see if it returns the downloaded version.
 
 ### Running the codes
+
 Enter in the folder where is the file you want to run and execute `go run myfile.go`. This command is good for testing, but take a time to run because it needs to compile before run. When you finish the code, run `go build myfile.go` to compile and create a binary file. To run the binary run `./myfile`
 
-To run a file test, go to its folder and run  `go test FILE_TEST.GO`
+To run a file test, go to its folder and run  `go test` (without specify a file). More details about testing in `3-intermediate/automated_tests/README.md`.
 
 ### Good Pratices in Go
+
 Variables and functions are camelCase. Public data have the first letter Capitalized and privated first letter lowerCased. Class methods usually pass the params as the initials of the class. An example:
+
 ```
 // private data (visible only in the package)
 cildrenQuantity := 3
@@ -112,6 +123,7 @@ package my_package_test
 ```
 
 ### Directive structure
+
 A good directory structure to follow is like the example below. You create a go.mod and add your main file (with your main function) inside in `cmd` directory. If you have many entrypoints (many ways to start the project) you can have more than 1 main file, each one with a main function. For it, create a directory inside cmd for each main file. It's good name your file with main function as `main.go`.
 
 The `internal` folder stores your components exclusive for this project. Domain rules, services, database communication, all these things are here.
