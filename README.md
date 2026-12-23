@@ -4,11 +4,21 @@ Some beggining codes in Go to learn the language. All codes here are the first c
 
 The folders are divided by level of knowledge to guide by the examples:
 
-1. **basic concepts**: print and read from the keyboard, variables and their types, casting, conditional, loop, functions...
+1. **Basic concepts**: print and read from the keyboard, variables and their types, casting, conditional, loop, functions...
 
-2. **not so basic concepts**: structs, pointers, file handling, csv and json files and packages.
+2. **Not so basic concepts**: structs, pointers, file handling, csv and json files and packages.
 
-3. **intermediate**: internet communication, automated tests, closures, threads and specifity things of Go.
+3. **Intermediate**: internet communication, automated tests, closures, concurrency, context, error handling, generics.
+
+4. **Data structures**: linked list, stack, queue, tree and graph.
+
+5. **Common algorithms**: sort list, balance tree, Djikstra, A*, design patterns.
+
+6. **Backend**: http server, routes, middleware, database communication, auth and web sockets.
+
+7. **Production**: connecting Go with other tools like CI/CD, profiling, tracing, gRPC and Kafka.
+
+8. **Frameworks**: toy example with Gin framework.
 
 ### How to install
 
