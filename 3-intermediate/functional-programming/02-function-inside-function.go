@@ -7,9 +7,10 @@ import(
 
 func myFunction(){
 	
-	// func myFuncInside(){} // it doest work!!
+	// func myFuncInside(){} // it doesnt work!!
 	
-	myFuncInside := func (p1 int)int{ // we can define a function inside a function as a var or running directly
+	// we can define a function inside a function as a var or running directly
+	myFuncInside := func (p1 int)int{
 		fmt.Println("I entered in myFunction->myFuncInside")
 		return p1+1
 	}
@@ -31,13 +32,14 @@ func main(){
 	}
 
 	closureFun := func(param int) {
-        fmt.Println("I'm in a closure. The external var is", counter)
-        counter += param
-        innerFunc()
-    }
-    // repair closure is identical to myFuncInside, excpet myFuncInside doesnt access external data. If it does myFuncInside will be a closure too
+		fmt.Println("I'm in a closure. The external var is", counter)
+		counter += param
+		innerFunc()
+	}
+	// repair closure is identical to myFuncInside, excpet myFuncInside doesnt access external data.
+	// If it does myFuncInside will be a closure too.
 
-    fmt.Println("before call closure ", counter)
-    closureFun(3)
-    fmt.Println("after call closure ", counter)
+	fmt.Println("before call closure ", counter)
+	closureFun(3)
+	fmt.Println("after call closure ", counter)
 }

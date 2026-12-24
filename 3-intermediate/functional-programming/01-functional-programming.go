@@ -5,6 +5,7 @@ import(
 	"reflect"
 )
 
+// regular function
 func myFunction(){
 	fmt.Println("my function")
 }
@@ -12,13 +13,14 @@ func myFunction(){
 // function that returns a function
 func returnFunc() func(param int)int{
 	// the original function doesnt receive params and returns a function
-	// the returned function receives a n int param and returns an int
+	// the returned function receives an int param and returns an int
 
 	return func (value int)int{
 		return value*2
 	}
 }
 
+// function that receives another function as params. The outer function (called) define the params of the inner function (received as param)
 func receiveFuncAsParam(funcParam func(int)int){
 	fmt.Println("Executing the param that I receive: ", funcParam(2))
 }

@@ -8,7 +8,7 @@ The folders are divided by level of knowledge to guide by the examples:
 
 2. **Not so basic concepts**: structs, pointers, file handling, csv and json files and packages.
 
-3. **Intermediate**: internet communication, automated tests, closures, concurrency, context, error handling, generics.
+3. **Intermediate**: internet communication, automated tests, closures, concurrency, go routines, context, error handling.
 
 4. **Data structures**: linked list, stack, queue, tree and graph.
 
@@ -16,9 +16,21 @@ The folders are divided by level of knowledge to guide by the examples:
 
 6. **Backend**: http server, routes, middleware, database communication, auth and web sockets.
 
-7. **Production**: connecting Go with other tools like CI/CD, profiling, tracing, gRPC and Kafka.
+7. **Production**: connecting Go with other tools like CI/CD, profiling, tracing, Redis, gRPC and Kafka.
 
 8. **Frameworks**: toy example with Gin framework.
+
+9. **Golang's key advantages**: Go commands, reserved words, and special structures that either do not exist in other languages ​​or works differently within them. This section brings together concepts covered in previous topics, summarizing all the Go key differences in one place.
+
+- defer
+- generics
+- closure
+- routines and select
+- chan and close
+- fallthrough
+- iota
+- panic and recover
+- make vs new
 
 ### How to install
 
