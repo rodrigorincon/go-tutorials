@@ -40,3 +40,27 @@ The test functions are the most directly test, using if and `t.Error` to log the
 Run `go test` to execute all test files in the current folder. To run all tests in inner folders too run `go test ./...`. Run `go test -v` to see more details about the functions.
 
 **OBS:** run `go test TEST_FILE` fails, because it doesn't find the things in the code file.
+
+### Table-driven tests
+
+The most common way to write tests in Go: put the test cases in a slice of structs and run each one with `t.Run`. See `08_table_driven`.
+
+- `go test -v` shows each case by its name
+- `go test -run 'TestStudentPass/empty_list'` runs a single case
+
+### Testing HTTP
+
+The native library `net/http/httptest` tests HTTP code without internet. See `09_httptest`.
+
+- `httptest.NewRequest` and `httptest.NewRecorder`: test your own handler, without starting a server
+- `httptest.NewServer`: starts a fake local server to test your client
+
+### Benchmarks
+
+This kind of tests measure time and memory. Run `go test` doesn't work and doesn't execute the benchmarks, we need to run `go test -bench=.` to test this kind of test. To see the memory allocation in each test run `go test -bench=. -benchmem`. If you run only benchmark tests, run `go test -bench=. -run='^$'`. 
+
+Benchmark doesn't check if the code runs correctly and doesn't use t.Error to inform an error in the code. It only informs time and memory used.
+
+As we are testing time and memory, the results could vary. If you want to repeat the tests many times, run `go test -bench=. -count=10`.
+
+The test functions need start with `Benchmark` and receive `*testing.B` instead `testing.T`. See `10_benchmark`.

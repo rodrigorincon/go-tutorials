@@ -9,7 +9,7 @@ func StudentPass(grades []int, average int)bool{
 	for _, grade := range(grades) {
 		total += grade
 	}
-	studentAverage := float32(total/len(grades))
+	studentAverage := float32(total)/float32(len(grades))
 	return studentAverage >= float32(average)
 }
 
