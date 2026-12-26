@@ -1,0 +1,134 @@
+# Context in Go
+
+### What is context
+
+`context` is a native package that tells functions **when they must stop**. It's a value, passed from function to function, that carries:
+
+1. **a cancellation signal**: "nobody needs this anymore, stop"
+2. **a deadline**: "you have until this time to finish"
+3. **values of the request**: like a request id, used in logs
+
+Imagine a user that opens a report page. The server calls the database and two APIs. If the user closes the page, all this work is useless. Without context, everything runs until the end. With context, one signal stops all of them:
+
+```
+user closes the page
+        │
+     handler (r.Context() is canceled)
+        ├──> database query   stops
+        ├──> API 1            stops
+        └──> API 2            stops
+```
+
+> **Context doesn't stop anything by force**! It only sends a warning and each function must check it and return. A function that ignores its context runs until the end.
+
+### How it's used
+
+There are always two sides:
+
+**Who calls** creates the context and decides when it ends:
+
+```go
+ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+defer cancel()
+
+err := doWork(ctx)
+```
+
+**Who works** receives the context and respects it, in one of these ways:
+
+```go
+// 1. passing it to a function built to work with context (the most common)
+req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+rows, err := db.QueryContext(ctx, "SELECT name FROM users")
+
+// 2. checking it in each iteration of a loop
+if err := ctx.Err(); err != nil {
+  return err
+}
+
+// 3. waiting for a channel or for the end of the context, what happens first
+select {
+case value := <-result:
+	return value, nil
+case <-ctx.Done():
+	return 0, ctx.Err()
+}
+```
+
+### Creating a context
+
+| Function | When to use |
+|---|---|
+| `context.Background()` | the origin of all contexts. Used in `main`, tests and program start |
+| `context.TODO()` | temporary, when you still don't know which context to use |
+| `context.WithCancel(parent)` | stop when you call `cancel()` |
+| `context.WithTimeout(parent, duration)` | stop after some time |
+| `context.WithDeadline(parent, time)` | stop at a specific time |
+| `context.WithCancelCause(parent)` | like `WithCancel`, but stores the reason. Read it with `context.Cause(ctx)` |
+| `context.WithoutCancel(parent)` | keep the values, but ignore the cancellation of the parent |
+| `context.WithValue(parent, key, value)` | carry a value of the request |
+| `signal.NotifyContext(parent, signals...)` | stop when the program receives a signal, like Ctrl+C |
+| `r.Context()` | already exists in each HTTP request received by a server |
+
+### Context Trees
+
+Contexts form a tree. It means a context can have a context parent. If we create a context and inside its function we create another context, this second context is child from the first.
+
+Cancel a parent cancels all its children, but canceling a child doesn't affect the parent. A child never lives more than its parent. If we define a parent context to finish in 5 seconds and a child to finish in 10, the child will be forced finished by the parent when it ends in the 5th second.
+
+**The force endings are always top-down**.
+
+An exception is `context.WithoutCancel(parent)` is used. This function is used for optional tasks or auditory that must not stop if a request fails.
+
+### Why it stopped
+
+`ctx.Err()` returns `nil` while the context is active. After that, it returns one of these errors. Check them with `errors.Is` (see `error-handling`):
+
+- `context.DeadlineExceeded`: the time is over
+- `context.Canceled`: someone called `cancel()`, or the client disconnected
+
+### Where use it
+
+Use a context when work belongs to a **request or task and needs to be canceled, timed out, or associated with request-scoped metadata**. Common scenarios include:
+
+- **External API calls:** pass a context with a timeout to `http.NewRequestWithContext` so a slow service call doesn't hold up the caller indefinitely.
+- **Downloading data:** use `r.Context()` for database queries or downstream API calls (download or streaming data), so the work can stop if the client disconnects or the request is canceled.
+- **Databases and external tools:** database, gRPC, Redis, Kafka and cloud-client libraries used to accept a context to bound or cancel their operations.
+- **Concurrent work (goroutines):** pass the same request/task context to goroutines, worker pools, or parallel API calls. Canceling it signals all of them to stop; use a `WaitGroup` or another synchronization mechanism when you also need to wait for them to finish.
+- **WebSockets and other long-lived connections:** use a connection-scoped context to coordinate reader/writer goroutines and cancel them when the connection closes or the server shuts down. 
+  - Don't assume an upgraded WebSocket can keep using the HTTP request context after its handler returns; its lifetime is often shorter than the socket's, so follow the WebSocket library's lifecycle and create/cancel a context for the connection when needed.
+- **Background jobs and periodic tasks:** use a service-level context to stop workers during shutdown, and per-operation deadlines for individual jobs.
+- **Subprocesses and graceful shutdown:** pass a context to commands that should be canceled, and use cancellation to begin stopping servers and other components cleanly.
+
+> Contexts are not limited to network calls or goroutines. The key question is whether the work should stop when its parent request/task is canceled or its deadline expires.
+
+### Examples
+
+| Use case | File |
+|---|---|
+| call an external API with a time limit | `01-timeout.go` |
+| cancel a long task manually | `02-manual-cancel.go` |
+| wait for a result or for the end of the context (basic `select` and channels) | `03-select-done.go` |
+| relation between parent and child contexts | `04-parent-and-child.go` |
+| web server: stop when the client leaves or takes too long | `05-http-server.go` |
+| multi-threads: many goroutines sharing tasks | `06-worker-pool.go` |
+| parallel calls: the first error cancels the others | `07-first-error-cancels-all.go` |
+| parallel calls: use the first answer | `08-fastest-response.go` |
+| background task that runs from time to time | `09-periodic-task.go` |
+| try again when it fails | `10-retry.go` |
+| run a program of the operating system | `11-external-command.go` |
+| finish a server without interrupting the requests | `12-graceful-shutdown.go` |
+| request id in the logs | `13-request-values.go` |
+
+Run each one with `go run 01-timeout.go`. They use local servers, so internet isn't necessary. If you're new to goroutines and channels, read `03` before `06`.
+
+### Good practices
+
+- `ctx` is always the first param: `func FetchUser(ctx context.Context, id string)`
+- Always call `cancel`, usually with `defer cancel()`. Without it, the timer and the child stay in memory until the parent ends or the time is over
+- Inside a loop, don't use `defer cancel()`: it only runs at the end of the function. Call `cancel()` in each iteration (see `10-retry.go`)
+- Pass on the `ctx` you received. Creating a `context.Background()` in the middle of the way breaks the chain, and the cancellation doesn't arrive
+- **Don't store the context in a struct and never pass `nil`**
+- `WithValue` is only for data of the request (request id, logged user). Common data must be normal params
+- `cancel()` doesn't wait for the goroutines to finish. If you need it, use a `sync.WaitGroup` or a channel
+- `time.Sleep` ignores the context. Use `select` with `time.After` (see `03-select-done.go`)
