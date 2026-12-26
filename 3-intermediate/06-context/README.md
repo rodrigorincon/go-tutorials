@@ -65,8 +65,8 @@ case <-ctx.Done():
 | `context.WithTimeout(parent, duration)` | stop after some time |
 | `context.WithDeadline(parent, time)` | stop at a specific time |
 | `context.WithCancelCause(parent)` | like `WithCancel`, but stores the reason. Read it with `context.Cause(ctx)` |
-| `context.WithoutCancel(parent)` | keep the values, but ignore the cancellation of the parent |
-| `context.WithValue(parent, key, value)` | carry a value of the request |
+| `context.WithoutCancel(parent)` | a child context continues running after the parents ends, ignoring canceling signal |
+| `context.WithValue(parent, key, value)` | store internal values in the context, usually data that many layers must read. ID, current user, logger object, language...  |
 | `signal.NotifyContext(parent, signals...)` | stop when the program receives a signal, like Ctrl+C |
 | `r.Context()` | already exists in each HTTP request received by a server |
 
@@ -78,7 +78,7 @@ Cancel a parent cancels all its children, but canceling a child doesn't affect t
 
 **The force endings are always top-down**.
 
-An exception is `context.WithoutCancel(parent)` is used. This function is used for optional tasks or auditory that must not stop if a request fails.
+An exception is `context.WithoutCancel(parent)` is used. This function is used for optional tasks, logs or auditory that must not stop if a request fails.
 
 ### Why it stopped
 
@@ -107,7 +107,7 @@ Use a context when work belongs to a **request or task and needs to be canceled,
 | Use case | File |
 |---|---|
 | call an external API with a time limit | `01-timeout.go` |
-| cancel a long task manually | `02-manual-cancel.go` |
+| cancel a long task manually in the code | `02-manual-cancel.go` |
 | wait for a result or for the end of the context (basic `select` and channels) | `03-select-done.go` |
 | relation between parent and child contexts | `04-parent-and-child.go` |
 | web server: stop when the client leaves or takes too long | `05-http-server.go` |

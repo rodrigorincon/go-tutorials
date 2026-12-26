@@ -25,7 +25,7 @@ The folders are divided by level of knowledge to guide by the examples:
 - defer
 - generics
 - closure
-- routines and select
+- routines, context and select
 - chan and close
 - fallthrough
 - iota
