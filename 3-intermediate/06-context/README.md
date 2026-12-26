@@ -87,6 +87,47 @@ An exception is `context.WithoutCancel(parent)` is used. This function is used f
 - `context.DeadlineExceeded`: the time is over
 - `context.Canceled`: someone called `cancel()`, or the client disconnected
 
+### Functions that don't accept context
+
+Functions that receives a context stops in the middle and returns an error if context ends (e.g. databases and HTTP functions). But if you are using an old library or writing a long process you need to verify every time if the context was ended to stop the process and doesn't waste process and time in a useless work.
+
+One way is divide your process in little steps functions and between each step, check the context (as did in `06-multi-step-action.go`). For it, the variables used in many steps must be a shared variable in the parent function while each step is a closure function, so the steps can read and write the same variable.
+
+But if you are using an old library or function that you can't change, run it in a goroutine and use `select` to wait for parent function return **or** for the end of the context:
+
+```go
+done := make(chan error, 1) // the buffer is essential
+
+go func() {
+	done <- blockingFunction()
+}()
+
+select {
+case err := <-done: // when blocking function ends
+	return err
+case <-ctx.Done(): // when context is ended. But blockingFunction is still running
+}
+```
+
+> Very important: `select` defines when you **stop waiting**, not when the function **stops running**. In Go, it's impossible to kill a goroutine from the outside. **With this solution the blockingFunction will run until the end even context ends first**!
+
+**So, be careful with**:
+
+- **Unnecessary work:** the function continues until its end, using CPU and memory. It can also cause side effects, like saving in the database after you have already returned an error
+- **Goroutine leak:** without the channel buffer, the goroutine would be blocked forever in `done <-`, because nobody is receiving anymore. The buffer doesn't help if the function itself never returns
+- **Data race:** send the result through the channel. If the goroutine writes in a variable that you read after `ctx.Done()`, both access it at the same time
+- **Tie:** if both channels are ready at the same time, `select` chooses one of them randomly
+
+Use it only as the last option.
+
+### What Solution uses in each case
+
+| Situation | Best option |
+|---|---|
+| the operation accepts `ctx` (HTTP, database, `exec.CommandContext`) | pass the `ctx`, without goroutine or `select` |
+| many steps in sequence | check `ctx.Err()` between the steps (see `06-multi-step-action.go`) |
+| old library that doesn't accept `ctx` or function that you can't change | goroutine + `select` (see `14-function-without-context.go`) |
+
 ### Where use it
 
 Use a context when work belongs to a **request or task and needs to be canceled, timed out, or associated with request-scoped metadata**. Common scenarios include:
@@ -111,16 +152,18 @@ Use a context when work belongs to a **request or task and needs to be canceled,
 | wait for a result or for the end of the context (basic `select` and channels) | `03-select-done.go` |
 | relation between parent and child contexts | `04-parent-and-child.go` |
 | web server: stop when the client leaves or takes too long | `05-http-server.go` |
-| multi-threads: many goroutines sharing tasks | `06-worker-pool.go` |
-| parallel calls: the first error cancels the others | `07-first-error-cancels-all.go` |
-| parallel calls: use the first answer | `08-fastest-response.go` |
-| background task that runs from time to time | `09-periodic-task.go` |
-| try again when it fails | `10-retry.go` |
-| run a program of the operating system | `11-external-command.go` |
-| finish a server without interrupting the requests | `12-graceful-shutdown.go` |
-| request id in the logs | `13-request-values.go` |
+| many steps in sequence: check the context in a single place | `06-multi-step-action.go` |
+| multi-threads: many goroutines sharing tasks | `07-worker-pool.go` |
+| parallel calls: the first error cancels the others | `08-first-error-cancels-all.go` |
+| parallel calls: use the first answer | `09-fastest-response.go` |
+| background task that runs from time to time | `10-periodic-task.go` |
+| try again when it fails | `11-retry.go` |
+| run a program of the operating system | `12-external-command.go` |
+| finish a server without interrupting the requests | `13-graceful-shutdown.go` |
+| request id in the logs | `14-request-values.go` |
+| call a function that doesn't accept context | `15-function-without-context.go` |
 
-Run each one with `go run 01-timeout.go`. They use local servers, so internet isn't necessary. If you're new to goroutines and channels, read `03` before `06`.
+Run each one with `go run 01-timeout.go`. They use local servers, so internet isn't necessary (except for `06-multi-step-action.go`). If you're new to goroutines and channels, read `03` before `06`.
 
 ### Good practices
 
