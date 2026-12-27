@@ -126,7 +126,7 @@ Use it only as the last option.
 |---|---|
 | the operation accepts `ctx` (HTTP, database, `exec.CommandContext`) | pass the `ctx`, without goroutine or `select` |
 | many steps in sequence | check `ctx.Err()` between the steps (see `06-multi-step-action.go`) |
-| old library that doesn't accept `ctx` or function that you can't change | goroutine + `select` (see `14-function-without-context.go`) |
+| old library that doesn't accept `ctx` or function that you can't change | goroutine + `select` (see `15-function-without-context.go`) |
 
 ### Where use it
 
@@ -153,9 +153,9 @@ Use a context when work belongs to a **request or task and needs to be canceled,
 | relation between parent and child contexts | `04-parent-and-child.go` |
 | web server: stop when the client leaves or takes too long | `05-http-server.go` |
 | many steps in sequence: check the context in a single place | `06-multi-step-action.go` |
-| multi-threads: many goroutines sharing tasks | `07-worker-pool.go` |
-| parallel calls: the first error cancels the others | `08-first-error-cancels-all.go` |
-| parallel calls: use the first answer | `09-fastest-response.go` |
+| parallel calls: the first error cancels the others | `07-first-error-cancels-all.go` |
+| multi-threads: many goroutines sharing tasks | `08-worker-pool.go` |
+| parallel calls: use the first successful answer | `09-fastest-response.go` |
 | background task that runs from time to time | `10-periodic-task.go` |
 | try again when it fails | `11-retry.go` |
 | run a program of the operating system | `12-external-command.go` |
