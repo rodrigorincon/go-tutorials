@@ -69,7 +69,7 @@ func convertToStruct(body io.Reader) ([]Ubs, error) {
 	}
 
 	list := []Ubs{}
-	for { // infinity loop
+	for { // infinite loop
 		attributes, err := reader.Read()
 		if err == io.EOF { // end of the file
 			return list, nil

@@ -12,7 +12,7 @@ import (
 
 // jobs: channel that inform new data (read). results: channel to write the response (write)
 func worker(ctx context.Context, id int, jobs <-chan int, results chan<- string) {
-	// infinity loop to be always waiting for a new thing be written in the jobs channel or end of context
+	// infinite loop to be always waiting for a new thing be written in the jobs channel or end of context
 	for {
 		// a channel without buffer (like here) blocks the goroutine when goroutine tries to send or receives a data
 		// and a blocked goroutine doesn't know the context is closed, because it's freezed waiting the channel free it,
@@ -79,7 +79,7 @@ func runPool(ctx context.Context, workers int, totalJobs int) int {
 	}()
 
 	finished := 0
-	// infinity loop until the channel be closed in above line. Every time a info is written in the channel it's executed
+	// infinite loop until the channel be closed in above line. Every time a info is written in the channel it's executed
 	// in other words, freezes waiting for next data be written in the channel
 	for result := range results {
 		fmt.Println(result)

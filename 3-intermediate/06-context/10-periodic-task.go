@@ -12,8 +12,8 @@ func cleanCache(ctx context.Context, interval time.Duration) {
 	ticker := time.NewTicker(interval) // sends a value in ticker.C in each interval
 	defer ticker.Stop()
 
-	for { // infinity loop, interrupted only by context ending
-		select { // wait by context closing or the ticker
+	for { // infinite loop, interrupted only by the context ending
+		select { // wait for the context to close or the ticker
 		case <-ticker.C:
 			fmt.Println("cleaning cache")
 		case <-ctx.Done():
@@ -34,7 +34,7 @@ func main() {
 	}()
 
 	time.Sleep(350 * time.Millisecond) // the program does other things
-	cancel()                           // context canceled, but takes a time to goroutines process it and decides to auto-finished
+	cancel()                           // context canceled, but the goroutine takes some time to notice it and return
 
 	// cancel only sends the warning. We need to wait for the goroutine to really finish
 	<-myChannel // wait until something be written in the channel to read. In this code, means wait until the channel be closed (receives the close signal)

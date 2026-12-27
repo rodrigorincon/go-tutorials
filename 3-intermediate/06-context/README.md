@@ -162,6 +162,7 @@ Use a context when work belongs to a **request or task and needs to be canceled,
 | finish a server without interrupting the requests | `13-graceful-shutdown.go` |
 | request id in the logs | `14-request-values.go` |
 | call a function that doesn't accept context | `15-function-without-context.go` |
+| stop by timeout or by ctrl+c, whichever comes first | `16-timeout-and-ctrl-c.go` |
 
 Run each one with `go run 01-timeout.go`. They use local servers, so internet isn't necessary (except for `06-multi-step-action.go`). If you're new to goroutines and channels, read `03` before `06`.
 
@@ -169,7 +170,7 @@ Run each one with `go run 01-timeout.go`. They use local servers, so internet is
 
 - `ctx` is always the first param: `func FetchUser(ctx context.Context, id string)`
 - Always call `cancel`, usually with `defer cancel()`. Without it, the timer and the child stay in memory until the parent ends or the time is over
-- Inside a loop, don't use `defer cancel()`: it only runs at the end of the function. Call `cancel()` in each iteration (see `10-retry.go`)
+- Inside a loop, don't use `defer cancel()`: it only runs at the end of the function. Call `cancel()` in each iteration (see `11-retry.go`)
 - Pass on the `ctx` you received. Creating a `context.Background()` in the middle of the way breaks the chain, and the cancellation doesn't arrive
 - **Don't store the context in a struct and never pass `nil`**
 - `WithValue` is only for data of the request (request id, logged user). Common data must be normal params
