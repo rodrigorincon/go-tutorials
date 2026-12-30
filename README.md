@@ -26,7 +26,7 @@ The folders are divided by level of knowledge to guide by the examples:
 - generics
 - closure
 - routines, context and select
-- chan and close
+- channel and close
 - fallthrough
 - iota
 - panic and recover
