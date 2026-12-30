@@ -63,7 +63,7 @@ A comparison with a company: the process is the building, with its own walls and
 | If one crashes | the others continue | takes down the process | a panic without `recover` takes down the process |
 | Naturally parallel | Yes | Depend of the language** | Yes |
 
-(*) measured with `13-process-thread-goroutine.go` in one computer. Run it in yours: the numbers change, but the proportion is similar.
+(*) measured with `14-process-thread-goroutine.go` in one computer. Run it in yours: the numbers change, but the proportion is similar.
 
 (**) Python and Ruby block different threads run in parallel even in multi core environments. You can avoid it in Python using the library `multiprocessing` instead regular threads. Some languagens that use virtual threads you must configure to allow parallelism (Java and Go allow by default, but Node don't).
 
@@ -199,7 +199,7 @@ func search(ctx context.Context) (string, error) {
 
 | Cause | How to avoid |
 |---|---|
-| sending to a channel that nobody reads anymore | buffer with space for all the sends, or `select` with `ctx.Done()` |
+| sending to a channel that nobody reads anymore | `select` with `ctx.Done()` |
 | receiving, or `for range`, from a channel that nobody closes | the sender closes it when it finishes (`defer close(ch)`) |
 | infinite loop without exit | `select` with `ctx.Done()` in each iteration |
 | network call without time limit | pass a `ctx` with timeout, or use `SetDeadline` |
@@ -352,7 +352,7 @@ if account.Balance() >= 100 { // two goroutines can pass here
 }
 ```
 
-The solution is to do both things inside the same lock (see `08-mutex.go`).
+The solution is to do both things inside the same lock (see `09-mutex.go`).
 
 > A data race isn't only "an old value". The compiler and the processor can change the order of the operations, and big values (interface, slice, string) can be read half old and half new. A map with concurrent writes can kill the program with a `fatal error`, which `recover` can't stop. **There is no harmless data race.**
 
@@ -422,14 +422,14 @@ Without synchronization, there is no guarantee that a goroutine sees what the ot
 ### Finding race conditions with -race
 
 ```bash
-go run -race 07-race-condition.go
+go run -race 08-race-condition.go
 go test -race ./...
 go test -race -count=10 ./...   # repeats, because the bug may not appear every time
 ```
 
 The report shows the two lines in conflict and where each goroutine was created. Be careful with:
 
-- it only detects what was **executed**. No report doesn't prove that there is no race, so write tests that use the code in many goroutines (see `12-race-test`)
+- it only detects what was **executed**. No report doesn't prove that there is no race, so write tests that use the code in many goroutines (see `13-race-test`)
 - the program becomes much slower and uses more memory: use it in development, tests and CI
 - it usually needs a C compiler (`gcc`) installed on Linux
 
@@ -445,7 +445,7 @@ It happens when goroutines wait for something that will never happen. If **all**
 - two locks taken in inverted orders. Always take them in the same order
 - calling a method that does `Lock` when you already have the same lock
 
-> Always be careful with every lock created and workflows executed after a lock. Standardize the order of locks, close channels, channels without buffer and Done WaitGroups.
+> Always be careful with every lock created and workflows executed after a lock. Standardize the order of locks for always do in same order. Pay strong attention with close channels (close them in sender side), channels without buffer and Done WaitGroups.
 
 ### Sockets: communication between processes
 
@@ -476,7 +476,7 @@ Be careful with:
 
 > In daily work it's rare to use sockets directly. `net/http`, gRPC and the database drivers already use them internally. Use `net` for your own protocols, proxies or to learn.
 
-See everything working in `14-tcp-chat`.
+See everything working in `15-tcp-chat`.
 
 ### Examples
 
@@ -485,23 +485,24 @@ See everything working in `14-tcp-chat`.
 | start goroutines, order and the end of main | `01-goroutines.go` |
 | wait for many goroutines | `02-waitgroup.go` |
 | channels with and without buffer | `03-channels-buffer.go` |
-| close, range, direction and broadcast | `04-close-range-direction.go` |
-| cause, read and fix deadlocks | `05-deadlock.go` |
-| timeout, default and nil channel | `06-select.go` |
-| cause and detect a race condition | `07-race-condition.go` |
-| protect the memory with Mutex and RWMutex | `08-mutex.go` |
-| atomic operations and run only once | `09-atomic-once.go` |
-| divide jobs between fixed goroutines | `10-worker-pool.go` |
-| steps in sequence and limit of concurrency | `11-pipeline-semaphore.go` |
-| test concurrent code | `12-race-test` |
-| **extra:** compare process, thread and goroutine (only Linux) | `13-process-thread-goroutine.go` |
-| **extra:** TCP chat, joining sockets, goroutines, channels and mutex | `14-tcp-chat` |
+| channel of `any`, of a generic type and of a struct | `04-channel-types.go` |
+| close, range, direction and broadcast | `05-close-range-direction.go` |
+| cause, read and fix deadlocks | `06-deadlock.go` |
+| timeout, default and nil channel | `07-select.go` |
+| cause and detect a race condition | `08-race-condition.go` |
+| protect the memory with Mutex and RWMutex | `09-mutex.go` |
+| atomic operations and run only once | `10-atomic-once.go` |
+| divide jobs between fixed goroutines | `11-worker-pool.go` |
+| steps in sequence and limit of concurrency | `12-pipeline-semaphore.go` |
+| test concurrent code | `13-race-test` |
+| **extra:** compare process, thread and goroutine (only Linux) | `14-process-thread-goroutine.go` |
+| **extra:** TCP chat, joining sockets, goroutines, channels and mutex | `15-tcp-chat` |
 
-Run each one with `go run 01-goroutines.go`. For the `12`, enter the folder and run `go test -race`. Some files accept arguments, explained in their first lines.
+Run each one with `go run 01-goroutines.go`. For the `13`, enter the folder and run `go test -race`. Some files accept arguments, explained in their first lines.
 
-For the `14`, run `go run ./14-tcp-chat/server` in one terminal and `go run ./14-tcp-chat/client` in two or more others.
+For the `15`, run `go run ./15-tcp-chat/server` in one terminal and `go run ./15-tcp-chat/client` in two or more others.
 
-Suggested exercise: in `03`, `08` and `10`, remove a buffer, a `Lock` or a `close`, try to guess what will happen and run it again, with and without `-race`.
+Suggested exercise: in `03`, `09` and `11`, remove a buffer, a `Lock` or a `close`, try to guess what will happen and run it again, with and without `-race`.
 
 ### Good practices
 
